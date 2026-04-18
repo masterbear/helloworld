@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "smorf-pipeline"
+version = "0.1.0"
+description = "Cross-species plant smORF discovery from Ribo-seq + MS, with transfer to unseen species."
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pandas",
+    "pyyaml",
+    "scikit-learn",
+]
+
+[project.optional-dependencies]
+io = ["pyfaidx", "pysam", "gffutils"]
+ml = ["lightgbm", "torch", "transformers"]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

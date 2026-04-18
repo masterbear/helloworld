@@ -1,0 +1,75 @@
+# Default config. Override per-species in config/<species>.yaml.
+orf:
+  min_aa: 10
+  max_aa: 100
+  start_codons: [ATG, CTG, GTG, TTG, ACG]   # include near-cognate; filter later
+  require_stop: true
+
+riboseq:
+  tool: ribocode          # ribocode | ribotish | price
+  min_periodicity: 0.5    # fraction of RPFs in frame 0
+  min_rpkm: 0.1
+  p_site_offset_auto: true
+
+ms:
+  engine: msfragger       # msfragger | maxquant
+  fdr: 0.01
+  min_unique_peptides: 1
+  database_strategy: candidate_smorf   # candidate_smorf | six_frame
+  decoy: reverse
+
+integrate:
+  strong_positive: [ribo, ms]    # both required
+  weak_positive: [ribo]          # used with sample_weight < 1.0
+  weak_weight: 0.5
+  negative_source:               # candidates that never pass either filter
+    - untranslated_orfs_same_tx
+    - shuffled_positives
+  negative_positive_ratio: 3
+
+features:
+  sequence:
+    kmer_sizes: [2, 3]
+    kozak_window: [-6, 4]
+    codon_usage: relative
+  protein:
+    hydrophobicity: kyte_doolittle
+    compute_pI: true
+  structural:
+    rna_fold_5utr: true
+    rna_fold_window: 70
+  embeddings:
+    protein: esm2_t12_35M      # fast default; swap to t33_650M for prod
+    transcript: null           # set to nucleotide_transformer_v2_100m to enable
+
+train:
+  model: lgbm_plus_esm_head
+  loso_cv: true
+  class_weight: balanced
+  metric: pr_auc
+  n_estimators: 2000
+  early_stopping_rounds: 100
+  seed: 42
+
+predict:
+  score_threshold: 0.7
+  postfilters:
+    alphafold_plddt_min: 60
+    require_conservation: false
+
+species:
+  maize:
+    genome: data/maize/Zm-B73-REFERENCE-NAM-5.0.fa
+    gtf:    data/maize/Zm-B73-REFERENCE-NAM-5.0.gtf
+    riboseq_bam: data/maize/riboseq/*.bam
+    ms_raw:      data/maize/ms/*.raw
+  arabidopsis:
+    genome: data/ath/TAIR10.fa
+    gtf:    data/ath/Araport11.gtf
+    riboseq_bam: data/ath/riboseq/*.bam
+    ms_raw:      data/ath/ms/*.raw
+  rice:
+    genome: data/rice/IRGSP-1.0.fa
+    gtf:    data/rice/IRGSP-1.0.gtf
+    riboseq_bam: data/rice/riboseq/*.bam
+    ms_raw:      data/rice/ms/*.raw
