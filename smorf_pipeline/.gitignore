@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+data/
+*.parquet
+*.bam
+*.bai
+*.fa.fai
+*.gtf.db
